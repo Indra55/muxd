@@ -1,0 +1,19 @@
+{
+  "name": "muxd",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An order and inventory API for testing Archon",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/server.ts",
+    "test": "node --test test/orders.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "24.12.4",
+    "typescript": "5.9.3"
+  }
+}
