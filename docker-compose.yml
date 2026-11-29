@@ -1,0 +1,36 @@
+version: "3.9"
+
+services:
+  inventory-dashboard:
+    build:
+      context: ./services/inventory-dashboard
+      dockerfile: Dockerfile
+    container_name: inventory-dashboard
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      NODE_ENV: development
+      PORT: "8001"
+      HOST: 0.0.0.0
+      MUXD_BASE_URL: ${MUXD_BASE_URL:-http://muxd:8000}
+      MUXD_INVENTORY_PATH: ${MUXD_INVENTORY_PATH:-/inventory}
+      MUXD_TIMEOUT_MS: ${MUXD_TIMEOUT_MS:-5000}
+      LOG_LEVEL: ${LOG_LEVEL:-debug}
+    networks:
+      - inventory-net
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          node -e "require('http').get('http://127.0.0.1:'+(process.env.PORT||8001)+'/health',r=>process.exit(r.statusCode<500?0:1)).on('error',()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    init: true
+
+networks:
+  inventory-net:
+    name: inventory-dashboard-net
+    driver: bridge
